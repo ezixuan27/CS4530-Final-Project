@@ -45,9 +45,9 @@ void main() {
     await openJoinTrip(tester);
     await join(tester, friendsTrip.inviteCode.toLowerCase());
 
-    expect(appBarTitle('Itinerary'), findsOneWidget);
-    final route = ModalRoute.of(tester.element(find.byType(Scaffold).last));
-    expect(route?.settings.arguments, friendsTrip.id);
+    // lands on the trip overview
+    expect(appBarTitle('Lisbon Weekend'), findsOneWidget);
+    expect(find.text('2 members'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

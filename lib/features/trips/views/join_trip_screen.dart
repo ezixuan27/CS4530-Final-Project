@@ -46,7 +46,7 @@ class _JoinTripViewState extends State<_JoinTripView> {
     // replace so back goes to My Trips, not this form
     Navigator.pushReplacementNamed(
       context,
-      Routes.itinerary,
+      Routes.tripOverview,
       arguments: trip.id,
     );
   }
