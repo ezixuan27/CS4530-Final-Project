@@ -154,7 +154,7 @@ Listening is cheap. Firestore bills per document *read*, not per minute: the fir
 **Backend setup.**
 - [x] Create the Firebase project, add `firebase_core`, initialize in `main.dart`
 - [x] `FirestoreTripRepository` implementing `TripRepository`. Store roles (organizer / member).
-- [ ] Tests for `FirestoreTripRepository` (e.g. with `fake_cloud_firestore`)
+- [x] Tests for `FirestoreTripRepository` (e.g. with `fake_cloud_firestore`)
 - [x] Provide every repository in `app.dart`. Write a short "how to add your Firestore repository" note for B and C.
 
 ### Marina · Itinerary and suggestions
