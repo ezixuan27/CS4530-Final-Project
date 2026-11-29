@@ -9,6 +9,7 @@ import 'features/itinerary/views/suggest_change_screen.dart';
 import 'features/trips/views/create_trip_screen.dart';
 import 'features/trips/views/join_trip_screen.dart';
 import 'features/trips/views/my_trips_screen.dart';
+import 'features/trips/views/trip_overview_screen.dart';
 import 'features/voting/views/vote_activity_screen.dart';
 
 /// Route names. Trip-scoped screens receive the trip id (String) as the
@@ -19,6 +20,7 @@ class Routes {
   static const myTrips = '/trips';
   static const createTrip = '/trips/create';
   static const joinTrip = '/trips/join';
+  static const tripOverview = '/trip';
   static const itinerary = '/trip/itinerary';
   static const suggestChange = '/trip/suggest-change';
   static const reviewSuggestions = '/trip/review-suggestions';
@@ -31,6 +33,7 @@ class Routes {
     myTrips: (_) => const MyTripsScreen(),
     createTrip: (_) => const CreateTripScreen(),
     joinTrip: (_) => const JoinTripScreen(),
+    tripOverview: (_) => const TripOverviewScreen(),
     itinerary: (_) => const ItineraryScreen(),
     suggestChange: (_) => const SuggestChangeScreen(),
     reviewSuggestions: (_) => const ReviewSuggestionsScreen(),

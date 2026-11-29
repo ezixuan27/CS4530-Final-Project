@@ -147,9 +147,9 @@ Listening is cheap. Firestore bills per document *read*, not per minute: the fir
 - [x] `JoinTripViewModel` + view, using `TripRepository.joinTrip`
 
 **Story 6 · Reopen the plan (My Trips).** *Purpose:* next morning, a member finds their trip again without scrolling the group chat.
-- List of the user's trips. Tapping one opens that trip's itinerary (built by B) with the real `tripId`.
+- List of the user's trips. Tapping one opens the trip overview, with buttons to Itinerary, Polls, and Expenses for that `tripId`.
 - [x] `MyTripsViewModel` + view (reference MVVM example)
-- [ ] Trip overview with entries to Itinerary, Polls, Expenses
+- [x] Trip overview with entries to Itinerary, Polls, Expenses
 
 **Backend setup.**
 - [x] Create the Firebase project, add `firebase_core`, initialize in `main.dart`

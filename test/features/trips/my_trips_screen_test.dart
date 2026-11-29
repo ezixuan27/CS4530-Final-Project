@@ -57,7 +57,7 @@ void main() {
     expect(find.textContaining('sample'), findsNothing);
   });
 
-  testWidgets('tapping a trip opens its itinerary', (tester) async {
+  testWidgets('tapping a trip opens its overview', (tester) async {
     await openMyTrips(tester, await seededRepo());
 
     await tester.tap(find.text('Italy Getaway'));
@@ -66,21 +66,10 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('Itinerary'),
+        matching: find.text('Italy Getaway'),
       ),
       findsOneWidget,
     );
-  });
-
-  testWidgets('invite code shows only on trips I organize', (tester) async {
-    final repo = await seededRepo();
-    await openMyTrips(tester, repo);
-    final trips = await repo.tripsForUser(AuthService.testUser.id);
-    final mine = trips.firstWhere((t) => t.name == 'Italy Getaway');
-    final joined = trips.firstWhere((t) => t.name == 'Lisbon Weekend');
-
-    expect(find.text('Rome · Code: ${mine.inviteCode}'), findsOneWidget);
-    expect(find.textContaining(joined.inviteCode), findsNothing);
   });
 
   testWidgets('My Trips shows an empty state with no trips', (tester) async {
