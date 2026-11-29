@@ -30,6 +30,21 @@ void main() {
     });
   });
 
+  test('parseAmountToCents never overflows or throws on huge input', () {
+    for (final input in [
+      '999999999999999999',
+      '99999999999999999999',
+      '1000000000',
+    ]) {
+      expect(
+        ExpenseViewModel.parseAmountToCents(input),
+        greaterThan(ExpenseViewModel.maxCents),
+        reason: input,
+      );
+    }
+    expect(ExpenseViewModel.parseAmountToCents('0000000001'), 100);
+  });
+
   test('formatCents shows whole euros without decimals', () {
     expect(ExpenseViewModel.formatCents(4800), '€48');
     expect(ExpenseViewModel.formatCents(4850), '€48.50');
@@ -88,6 +103,29 @@ void main() {
       expect(error, 'Enter an amount greater than 0, e.g. 48 or 12.50.');
       expect(await repo.watchExpenses('trip1').first, isEmpty);
     });
+
+    test('addExpense accepts the maximum amount', () async {
+      final error = await vm.addExpense(
+        description: 'Tickets',
+        amount: '999999999',
+      );
+      expect(error, isNull);
+    });
+
+    for (final amount in [
+      '999999999.01',
+      '1000000000',
+      '99999999999999999999',
+    ]) {
+      test('addExpense rejects $amount as too large', () async {
+        final error = await vm.addExpense(
+          description: 'Tickets',
+          amount: amount,
+        );
+        expect(error, "Amount can't be more than €999,999,999.");
+        expect(await repo.watchExpenses('trip1').first, isEmpty);
+      });
+    }
 
     test('shows expenses added by someone else without reloading', () async {
       await Future<void>.delayed(Duration.zero);

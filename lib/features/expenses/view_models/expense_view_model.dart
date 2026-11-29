@@ -92,6 +92,9 @@ class ExpenseViewModel extends ChangeNotifier {
     if (cents == null) {
       return ('Enter an amount greater than 0, e.g. 48 or 12.50.', '', 0);
     }
+    if (cents > maxCents) {
+      return ("Amount can't be more than €999,999,999.", '', 0);
+    }
     return (null, trimmed, cents);
   }
 
@@ -109,12 +112,18 @@ class ExpenseViewModel extends ChangeNotifier {
     }
   }
 
+  /// Largest amount allowed: €999,999,999.
+  static const maxCents = 99999999900;
+
   /// "48" -> 4800, "12.5" -> 1250. Null if not a positive amount with at
   /// most two decimals. Parses digits directly to avoid float rounding.
+  /// Huge inputs return more than [maxCents] instead of overflowing.
   static int? parseAmountToCents(String input) {
     final match = RegExp(r'^(\d+)(?:\.(\d{1,2}))?$').firstMatch(input.trim());
     if (match == null) return null;
-    final euros = int.parse(match.group(1)!);
+    final digits = match.group(1)!.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    if (digits.length > 12) return maxCents + 1;
+    final euros = int.parse(digits);
     final cents = int.parse((match.group(2) ?? '0').padRight(2, '0'));
     final total = euros * 100 + cents;
     return total > 0 ? total : null;
