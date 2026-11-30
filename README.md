@@ -47,6 +47,8 @@ Placeholder screens don't have a ViewModel yet. Add one when you build the scree
 - Get the signed-in user from `AuthService.currentUser` (pass `AuthService` into your ViewModel). Don't hardcode user ids.
 - Trip-scoped screens get the trip id as the route argument:
   `Navigator.pushNamed(context, Routes.itinerary, arguments: tripId)`.
+  The exception is Suggest Change, which needs the item too:
+  `arguments: SuggestChangeArgs(tripId: tripId, itemId: item.id)`.
 - `TripRepository` covers trips only. For itinerary, polls, or expenses, add your own repository in `features/<feature>/data/`, e.g. `features/expenses/data/expense_repository.dart`. See "Adding your Firestore repository" below.
 - Money is stored as integer cents (`Expense.amountInCents`), not `double`.
 
@@ -63,6 +65,17 @@ trips/{tripId}/expenses/{expenseId}   description, amountInCents, paidBy, paidBy
                                       createdAt
 trips/{tripId}/polls/{pollId}         question, options, votes {userId: option},
                                       createdBy, createdAt
+trips/{tripId}/itinerary/{itemId}     title, time (Timestamp), meetingPoint,
+                                      category (e.g. "food"), createdAt
+trips/{tripId}/changeRequests/{id}    itemId, proposedBy, proposedByName,
+                                      status ("pending" | "approved" | "declined"),
+                                      proposedTitle?, proposedTime?,
+                                      proposedMeetingPoint?, proposedCategory?,
+                                      originalTitle, originalTime,
+                                      originalMeetingPoint, originalCategory,
+                                      note?, createdAt, updatedAt
+                                      # proposed* left out = unchanged; original* is
+                                      # the item when suggested, for "old → new"
 inviteCodes/{code}                    tripId    # lets a non-member turn a code into a trip id
 ```
 
@@ -163,12 +176,12 @@ Listening is cheap. Firestore bills per document *read*, not per minute: the fir
 - Everyone sees the itinerary: items with title, time, place (e.g. "Colosseum · 9 AM · North gate"). The organizer can add, edit, and delete items and approve or decline suggestions.
 - [x] `ItineraryRepository` (interface + in-memory fake) in `features/itinerary/data/`
 - [x] `ItineraryViewModel` + view: list items for `tripId`, organizer-only Edit
-- [ ] Review suggestions view: Approve updates the item and marks the request approved *in one operation*. Decline only marks it declined.
+- [x] Review suggestions view: Approve updates the item and marks the request approved *in one operation*. Decline only marks it declined.
 
 **Story 4 · Suggest a change.** *Purpose:* members propose fixes (a better meeting point) without editing the plan themselves.
 - A member picks an item, enters the proposed value, and sees it as "Pending". The official itinerary keeps the old value until the organizer approves. Example: Ben suggests North gate, everyone still sees South gate, and after Approve everyone sees North gate.
-- [ ] Suggest change view + ViewModel, using `ChangeRequest`
-- [ ] Show pending / approved / declined status
+- [x] Suggest change view + ViewModel, using `ChangeRequest`
+- [x] Show pending / approved / declined status
 
 **Shared with backend.**
 - [x] `FirestoreItineraryRepository` with live updates
