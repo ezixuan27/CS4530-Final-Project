@@ -246,11 +246,7 @@ class _SuggestChangeViewState extends State<_SuggestChangeView> {
                     StatusChip(status: request.status),
                     const SizedBox(height: 8),
                     ChangeSummary(request: request),
-                    if (request.note != null)
-                      Text(
-                        '"${request.note}"',
-                        style: const TextStyle(fontStyle: FontStyle.italic),
-                      ),
+                    if (request.note != null) NoteText(request.note!),
                   ],
                 ),
               ),

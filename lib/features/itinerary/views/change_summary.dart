@@ -66,6 +66,26 @@ class ChangeSummary extends StatelessWidget {
   }
 }
 
+/// A suggestion's note, labeled like the change rows.
+class NoteText extends StatelessWidget {
+  const NoteText(this.note, {super.key});
+
+  final String note;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        const TextSpan(
+          text: 'Note: ',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        TextSpan(text: note),
+      ],
+    ),
+  );
+}
+
 /// A small Pending / Approved / Declined label.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
