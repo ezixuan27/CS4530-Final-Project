@@ -211,9 +211,12 @@ class _ItemCard extends StatelessWidget {
                     color: theme.colorScheme.primary,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    'Your suggestion: Pending',
-                    style: TextStyle(color: theme.colorScheme.primary),
+                  Flexible(
+                    child: Text(
+                      'Suggestion pending',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: theme.colorScheme.primary),
+                    ),
                   ),
                 ],
               ),
