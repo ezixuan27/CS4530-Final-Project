@@ -7,6 +7,7 @@ import 'package:final_project/features/itinerary/data/in_memory_itinerary_reposi
 import 'package:final_project/features/itinerary/data/itinerary_repository.dart';
 import 'package:final_project/features/itinerary/view_models/itinerary_view_model.dart';
 import 'package:final_project/models/itinerary_category.dart';
+import 'package:final_project/models/itinerary_item.dart';
 
 void main() {
   final me = AuthService.testUser.id; // 'u1'
@@ -249,6 +250,39 @@ void main() {
     expect(vm.hasMyPending(items[1].id), isFalse);
   });
 
+  test('a double tap on Save adds the item only once', () async {
+    final vm = await open(await seedTrip(organizerId: me));
+    Future<String?> tapSave() => vm.addItem(
+      title: 'Lunch',
+      time: DateTime(2027, 4, 10, 12),
+      meetingPoint: 'Roscioli',
+      category: ItineraryCategory.food,
+    );
+
+    final results = await Future.wait([tapSave(), tapSave()]);
+    await settle();
+
+    expect(results, [null, 'Already saving.']);
+    expect(vm.itemsFor(day1), hasLength(1));
+  });
+
+  test('a stream error stops the spinner and shows a message', () async {
+    final tripId = await seedTrip(organizerId: me);
+
+    final vm = ItineraryViewModel(
+      repository: _FailingItineraryRepository(),
+      trips: trips,
+      auth: InMemoryAuthService(),
+      tripId: tripId,
+      now: beforeTrip,
+    );
+    vms.add(vm);
+    await settle();
+
+    expect(vm.isLoading, isFalse);
+    expect(vm.loadError, 'Could not load the itinerary. Try again later.');
+  });
+
   test('formatTime and formatDay', () {
     expect(ItineraryViewModel.formatTime(DateTime(2027, 4, 10, 9)), '9:00 AM');
     expect(
@@ -261,4 +295,11 @@ void main() {
     );
     expect(ItineraryViewModel.formatDay(day1), 'Sat, Apr 10');
   });
+}
+
+/// Fails like Firestore does once test mode expires (permission-denied).
+class _FailingItineraryRepository extends InMemoryItineraryRepository {
+  @override
+  Stream<List<ItineraryItem>> watchItems(String tripId) =>
+      Stream.error(Exception('permission-denied'));
 }

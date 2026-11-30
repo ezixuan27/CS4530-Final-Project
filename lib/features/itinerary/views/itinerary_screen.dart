@@ -73,6 +73,10 @@ class _ItineraryView extends StatelessWidget {
     if (vm.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+    final loadError = vm.loadError;
+    if (loadError != null) {
+      return Center(child: Text(loadError));
+    }
     final day = vm.selectedDay;
     if (vm.trip == null || day == null) {
       return const Center(child: Text('Trip not found.'));

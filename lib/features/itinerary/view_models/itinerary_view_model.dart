@@ -25,16 +25,24 @@ class ItineraryViewModel extends ChangeNotifier {
       _items = items;
       _itemsLoaded = true;
       _notify();
-    });
+    }, onError: _onLoadError);
     _requestsSub = repository.watchChangeRequests(tripId).listen((requests) {
       _requests = requests;
       _notify();
-    });
+    }, onError: _onLoadError);
     _tripSub = trips.watchTrip(tripId).listen((trip) {
       _trip = trip;
       _tripLoaded = true;
       _notify();
-    });
+    }, onError: _onLoadError);
+  }
+
+  // e.g. permission-denied once Firestore test mode expires; stop the spinner
+  void _onLoadError(Object _) {
+    _loadError = 'Could not load the itinerary. Try again later.';
+    _itemsLoaded = true;
+    _tripLoaded = true;
+    _notify();
   }
 
   /// How far before or after the trip an item can be dated.
@@ -56,9 +64,13 @@ class ItineraryViewModel extends ChangeNotifier {
   bool _isSaving = false;
   bool _disposed = false;
   DateTime? _selectedDay;
+  String? _loadError;
 
   bool get isLoading => !_itemsLoaded || !_tripLoaded;
   bool get isSaving => _isSaving;
+
+  /// Set if any of the live data failed to load.
+  String? get loadError => _loadError;
 
   /// Null if the trip doesn't exist or this user not in.
   Trip? get trip => _trip?.roleOf(_userId) == null ? null : _trip;
@@ -243,6 +255,8 @@ class ItineraryViewModel extends ChangeNotifier {
   }
 
   Future<String?> _save(Future<void> Function() action) async {
+    // not null, or the screen would treat the ignored tap as done and pop
+    if (_isSaving) return 'Already saving.';
     _isSaving = true;
     _notify();
     try {
