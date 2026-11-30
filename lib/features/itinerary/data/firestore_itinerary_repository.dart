@@ -12,6 +12,9 @@ class FirestoreItineraryRepository implements ItineraryRepository {
 
   FirestoreItineraryRepository(this._db);
 
+  // suggestions run one at a time, so a double tap sees the first one
+  Future<void> _lastSuggestion = Future.value();
+
   CollectionReference<Map<String, dynamic>> _items(String tripId) =>
       _db.collection('trips').doc(tripId).collection('itinerary');
 
@@ -97,7 +100,21 @@ class FirestoreItineraryRepository implements ItineraryRepository {
     required String proposedBy,
     required String proposedByName,
     required ChangeProposal proposal,
-  }) async {
+  }) {
+    final result = _lastSuggestion.then(
+      (_) => _suggest(tripId, itemId, proposedBy, proposedByName, proposal),
+    );
+    _lastSuggestion = result.catchError((_) {});
+    return result;
+  }
+
+  Future<void> _suggest(
+    String tripId,
+    String itemId,
+    String proposedBy,
+    String proposedByName,
+    ChangeProposal proposal,
+  ) async {
     if (!proposal.hasChanges) throw ArgumentError('Nothing to change');
     final itemDoc = await _items(tripId).doc(itemId).get();
     final itemData = itemDoc.data();

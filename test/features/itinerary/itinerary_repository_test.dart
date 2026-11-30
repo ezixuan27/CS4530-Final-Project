@@ -215,6 +215,19 @@ void main() {
           },
         );
 
+        test('a double tap leaves only one pending suggestion', () async {
+          final item = await addColosseum();
+          Future<Object?> tap() => suggest(
+            item.id,
+            const ChangeProposal(meetingPoint: 'North gate'),
+          ).then<Object?>((_) => null, onError: (Object e) => e);
+
+          final results = await Future.wait([tap(), tap()]);
+
+          expect(results.whereType<StateError>(), hasLength(1));
+          expect(await requests(), hasLength(1));
+        });
+
         test(
           'a member can suggest again once the last one is decided',
           () async {
