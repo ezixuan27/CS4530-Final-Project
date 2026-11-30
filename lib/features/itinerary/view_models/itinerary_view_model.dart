@@ -244,11 +244,28 @@ class ItineraryViewModel extends ChangeNotifier {
     return _save(() => _repository.deleteItem(tripId: tripId, itemId: item.id));
   }
 
-  String? _validate(String title, DateTime time, String meetingPoint) {
+  String? _validate(String title, DateTime time, String meetingPoint) =>
+      validateFields(
+        title: title,
+        time: time,
+        meetingPoint: meetingPoint,
+        firstDay: firstAllowedDay,
+        lastDay: lastAllowedDay,
+      );
+
+  /// The error for an item's fields, or null if they're fine.
+  /// Shared with Suggest Change so both follow the same rules.
+  static String? validateFields({
+    required String title,
+    required DateTime time,
+    required String meetingPoint,
+    required DateTime firstDay,
+    required DateTime lastDay,
+  }) {
     if (title.trim().isEmpty) return 'Enter a title.';
     if (meetingPoint.trim().isEmpty) return 'Enter a meeting point.';
     final day = _dayOnly(time);
-    if (day.isBefore(firstAllowedDay) || day.isAfter(lastAllowedDay)) {
+    if (day.isBefore(firstDay) || day.isAfter(lastDay)) {
       return 'Pick a date within $allowedDaysOutsideTrip days of the trip.';
     }
     return null;
