@@ -6,6 +6,7 @@ import 'data/in_memory_auth_service.dart';
 import 'data/repositories.dart';
 import 'data/trip_repository.dart';
 import 'features/expenses/data/expense_repository.dart';
+import 'features/itinerary/data/itinerary_repository.dart';
 import 'features/voting/data/poll_repository.dart';
 import 'routes.dart';
 
@@ -42,6 +43,7 @@ class TripSyncApp extends StatelessWidget {
         Provider<TripRepository>.value(value: repositories.trips),
         Provider<ExpenseRepository>.value(value: repositories.expenses),
         Provider<PollRepository>.value(value: repositories.polls),
+        Provider<ItineraryRepository>.value(value: repositories.itinerary),
       ],
       child: MaterialApp(
         title: 'TripSync',
