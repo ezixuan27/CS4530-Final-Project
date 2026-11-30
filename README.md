@@ -161,8 +161,8 @@ Listening is cheap. Firestore bills per document *read*, not per minute: the fir
 
 **Story 5 · Manage the itinerary.** *Purpose:* the organizer keeps one agreed plan everyone follows.
 - Everyone sees the itinerary: items with title, time, place (e.g. "Colosseum · 9 AM · North gate"). The organizer can add, edit, and delete items and approve or decline suggestions.
-- [ ] `ItineraryRepository` (interface + in-memory fake) in `features/itinerary/data/`
-- [ ] `ItineraryViewModel` + view: list items for `tripId`, organizer-only Edit
+- [x] `ItineraryRepository` (interface + in-memory fake) in `features/itinerary/data/`
+- [x] `ItineraryViewModel` + view: list items for `tripId`, organizer-only Edit
 - [ ] Review suggestions view: Approve updates the item and marks the request approved *in one operation*. Decline only marks it declined.
 
 **Story 4 · Suggest a change.** *Purpose:* members propose fixes (a better meeting point) without editing the plan themselves.
@@ -171,7 +171,7 @@ Listening is cheap. Firestore bills per document *read*, not per minute: the fir
 - [ ] Show pending / approved / declined status
 
 **Shared with backend.**
-- [ ] `FirestoreItineraryRepository` with live updates
+- [x] `FirestoreItineraryRepository` with live updates
 - ~~Firestore rules: only the organizer can edit the itinerary and approve or decline~~ Not needed (see Firebase above); the app's role checks cover this
 
 ### Ella · Polls and expenses

@@ -14,6 +14,7 @@ import 'features/voting/views/vote_activity_screen.dart';
 
 /// Route names. Trip-scoped screens receive the trip id (String) as the
 /// route argument: `Navigator.pushNamed(context, Routes.itinerary, arguments: tripId)`.
+/// Except [suggestChange], which takes a `SuggestChangeArgs(tripId:, itemId:)`.
 class Routes {
   static const signIn = '/';
   static const register = '/register';
