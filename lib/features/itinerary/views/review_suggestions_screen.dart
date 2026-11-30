@@ -42,35 +42,37 @@ class _ReviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ReviewSuggestionsViewModel>();
+    final message = vm.isLoading
+        ? null
+        : vm.loadError ??
+              (vm.isOrganizer
+                  ? null
+                  : 'Only the organizer can review suggestions.');
+    if (vm.isLoading || message != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Review Suggestions')),
+        body: vm.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _Message(message!),
+      );
+    }
+    // built after loading, so it can open on History when nothing is pending
     return DefaultTabController(
       length: 2,
+      initialIndex: vm.pendingCount == 0 ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Review Suggestions'),
-          bottom: vm.isOrganizer
-              ? TabBar(
-                  tabs: [
-                    Tab(text: 'Pending (${vm.pendingCount})'),
-                    const Tab(text: 'History'),
-                  ],
-                )
-              : null,
+          bottom: TabBar(
+            tabs: [
+              Tab(text: 'Pending (${vm.pendingCount})'),
+              const Tab(text: 'History'),
+            ],
+          ),
         ),
-        body: _buildBody(vm),
+        body: const TabBarView(children: [_PendingTab(), _HistoryTab()]),
       ),
     );
-  }
-
-  Widget _buildBody(ReviewSuggestionsViewModel vm) {
-    if (vm.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final loadError = vm.loadError;
-    if (loadError != null) return _Message(loadError);
-    if (!vm.isOrganizer) {
-      return const _Message('Only the organizer can review suggestions.');
-    }
-    return const TabBarView(children: [_PendingTab(), _HistoryTab()]);
   }
 }
 

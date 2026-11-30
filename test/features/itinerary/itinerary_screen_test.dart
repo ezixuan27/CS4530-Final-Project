@@ -93,6 +93,19 @@ void main() {
     expect(find.text('Colosseum'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.text('Review suggestions'), findsNothing);
+    expect(find.byTooltip('Suggestion history'), findsNothing);
+  });
+
+  testWidgets('organizer opens the history with nothing pending', (
+    tester,
+  ) async {
+    await openItinerary(tester, await seedTrip(organizerId: me));
+
+    await tester.tap(find.byTooltip('Suggestion history'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review Suggestions'), findsOneWidget);
+    expect(find.text('No reviewed suggestions yet.'), findsOneWidget);
   });
 
   testWidgets('organizer adds an item and it appears on the day', (

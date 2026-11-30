@@ -57,7 +57,22 @@ class _ItineraryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<ItineraryViewModel>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Itinerary')),
+      appBar: AppBar(
+        title: const Text('Itinerary'),
+        actions: [
+          // always there, so past suggestions can be seen with none pending
+          if (vm.isOrganizer)
+            IconButton(
+              tooltip: 'Suggestion history',
+              icon: const Icon(Icons.history),
+              onPressed: () => Navigator.pushNamed(
+                context,
+                Routes.reviewSuggestions,
+                arguments: vm.tripId,
+              ),
+            ),
+        ],
+      ),
       floatingActionButton: vm.isOrganizer
           ? FloatingActionButton(
               tooltip: 'Add item',
