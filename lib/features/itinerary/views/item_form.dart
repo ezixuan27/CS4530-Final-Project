@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/itinerary_category.dart';
+import '../../../models/itinerary_item.dart';
 import '../view_models/itinerary_view_model.dart';
 import 'category_style.dart';
 
@@ -17,8 +18,11 @@ class ItemFormFields extends StatelessWidget {
     required this.onCategoryChanged,
     required this.firstDate,
     required this.lastDate,
+    this.original,
   });
 
+  /// If set, fields that differ from it are highlighted with the old value.
+  final ItineraryItem? original;
   final TextEditingController title;
   final TextEditingController meetingPoint;
   final DateTime time;
@@ -57,14 +61,42 @@ class ItemFormFields extends StatelessWidget {
     }
   }
 
+  InputDecoration _decoration(BuildContext context, String label, String? was) {
+    if (was == null) return InputDecoration(labelText: label);
+    final color = Theme.of(context).colorScheme.primary;
+    return InputDecoration(
+      labelText: label,
+      helperText: 'Was: $was',
+      helperStyle: TextStyle(color: color),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: color, width: 2),
+      ),
+    );
+  }
+
+  Widget _was(BuildContext context, String was) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Text(
+      'Was: $was',
+      style: TextStyle(color: Theme.of(context).colorScheme.primary),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final o = original;
+    final titleWas = o != null && title.text.trim() != o.title ? o.title : null;
+    final placeWas = o != null && meetingPoint.text.trim() != o.meetingPoint
+        ? o.meetingPoint
+        : null;
+    final timeChanged = o != null && time != o.time;
+    final categoryChanged = o != null && category != o.category;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
           controller: title,
-          decoration: const InputDecoration(labelText: 'Title'),
+          decoration: _decoration(context, 'Title', titleWas),
           textCapitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: 16),
@@ -87,10 +119,16 @@ class ItemFormFields extends StatelessWidget {
             ),
           ],
         ),
+        if (timeChanged)
+          _was(
+            context,
+            '${ItineraryViewModel.formatDay(o.time)}, '
+            '${ItineraryViewModel.formatTime(o.time)}',
+          ),
         const SizedBox(height: 16),
         TextField(
           controller: meetingPoint,
-          decoration: const InputDecoration(labelText: 'Meeting point'),
+          decoration: _decoration(context, 'Meeting point', placeWas),
           textCapitalization: TextCapitalization.sentences,
         ),
         const SizedBox(height: 16),
@@ -109,6 +147,7 @@ class ItemFormFields extends StatelessWidget {
               ),
           ],
         ),
+        if (categoryChanged) _was(context, o.category.label),
       ],
     );
   }
