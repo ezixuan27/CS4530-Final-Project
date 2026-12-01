@@ -59,6 +59,10 @@ class _ExpensesView extends StatelessWidget {
     if (vm.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+    final loadError = vm.loadError;
+    if (loadError != null) {
+      return Center(child: Text(loadError));
+    }
     if (vm.expenses.isEmpty) {
       return const Center(child: Text('No expenses yet.'));
     }

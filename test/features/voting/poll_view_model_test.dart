@@ -7,6 +7,7 @@ import 'package:final_project/features/voting/data/in_memory_poll_repository.dar
 import 'package:final_project/features/voting/data/poll_repository.dart';
 import 'package:final_project/features/voting/view_models/poll_view_model.dart';
 import 'package:final_project/models/activity_poll.dart';
+import 'package:final_project/models/trip.dart';
 
 void main() {
   final me = AuthService.testUser.id; // 'u1'
@@ -57,6 +58,36 @@ void main() {
     }
 
     Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    test(
+      'a polls stream error stops the spinner and shows a message',
+      () async {
+        final tripId = await seedTrip(organizerId: me);
+        final vm = PollViewModel(
+          polls: _FailingPollRepository(),
+          trips: trips,
+          auth: InMemoryAuthService(),
+          tripId: tripId,
+        );
+        vms.add(vm);
+        await settle();
+        expect(vm.isLoading, isFalse);
+        expect(vm.loadError, 'Could not load polls. Try again later.');
+      },
+    );
+
+    test('a trip stream error shows a message', () async {
+      final tripId = await seedTrip(organizerId: me);
+      final vm = PollViewModel(
+        polls: polls,
+        trips: _FailingTripRepository(),
+        auth: InMemoryAuthService(),
+        tripId: tripId,
+      );
+      vms.add(vm);
+      await settle();
+      expect(vm.loadError, 'Could not load polls. Try again later.');
+    });
 
     test('isOrganizer is true for the trip organizer', () async {
       final vm = await open(await seedTrip(organizerId: me));
@@ -242,4 +273,17 @@ void main() {
       });
     });
   });
+}
+
+/// Fails like Firestore does on a permission or network error.
+class _FailingPollRepository extends InMemoryPollRepository {
+  @override
+  Stream<List<ActivityPoll>> watchPolls(String tripId) =>
+      Stream.error(Exception('permission-denied'));
+}
+
+class _FailingTripRepository extends InMemoryTripRepository {
+  @override
+  Stream<Trip?> watchTrip(String id) =>
+      Stream.error(Exception('permission-denied'));
 }

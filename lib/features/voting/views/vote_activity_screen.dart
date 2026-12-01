@@ -63,6 +63,10 @@ class _PollsView extends StatelessWidget {
     if (vm.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+    final loadError = vm.loadError;
+    if (loadError != null) {
+      return Center(child: Text(loadError));
+    }
     if (vm.polls.isEmpty) {
       return const Center(child: Text('No polls yet.'));
     }

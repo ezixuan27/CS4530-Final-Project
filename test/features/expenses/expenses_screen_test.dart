@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:final_project/app.dart';
 import 'package:final_project/data/repositories.dart';
 import 'package:final_project/features/expenses/data/in_memory_expense_repository.dart';
+import 'package:final_project/models/expense.dart';
 import 'package:final_project/routes.dart';
 
 void main() {
@@ -38,6 +39,24 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('shows a message when expenses fail to load', (tester) async {
+    await tester.pumpWidget(
+      TripSyncApp(
+        repositories: Repositories(expenses: _FailingExpenseRepository()),
+      ),
+    );
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushNamed(Routes.expenses, arguments: 'trip1');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+      find.text('Could not load expenses. Try again later.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('shows an empty state', (tester) async {
     await openExpenses(tester);
@@ -117,4 +136,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit expense'), findsNothing);
   });
+}
+
+class _FailingExpenseRepository extends InMemoryExpenseRepository {
+  @override
+  Stream<List<Expense>> watchExpenses(String tripId) =>
+      Stream.error(Exception('permission-denied'));
 }
