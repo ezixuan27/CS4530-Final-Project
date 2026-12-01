@@ -19,6 +19,7 @@ class PollViewModel extends ChangeNotifier {
   bool _isLoading = true;
   List<ActivityPoll> _pollList = const [];
   Trip? _trip;
+  String? _loadError;
 
   /// Starts listening to the trip's polls and to the trip (for the
   /// organizer role) right away, once.
@@ -32,14 +33,24 @@ class PollViewModel extends ChangeNotifier {
       _pollList = list;
       _isLoading = false;
       notifyListeners();
-    });
+    }, onError: _onLoadError);
     _tripSub = trips.watchTrip(tripId).listen((trip) {
       _trip = trip;
       notifyListeners();
-    });
+    }, onError: _onLoadError);
+  }
+
+  void _onLoadError(Object _) {
+    _isLoading = false;
+    _loadError = 'Could not load polls. Try again later.';
+    notifyListeners();
   }
 
   bool get isLoading => _isLoading;
+
+  /// Set when the polls or the trip can't be loaded (e.g. permission or
+  /// network error).
+  String? get loadError => _loadError;
 
   /// Newest first.
   List<ActivityPoll> get polls => _pollList;

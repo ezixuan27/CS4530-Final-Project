@@ -43,6 +43,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('shows a message when polls fail to load', (tester) async {
+    final tripId = await seedTrip(AuthService.testUser.id);
+    polls = _FailingPollRepository();
+    await openPolls(tester, tripId);
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Could not load polls. Try again later.'), findsOneWidget);
+  });
+
   Future<void> createPoll(
     WidgetTester tester,
     String question,
@@ -212,4 +221,10 @@ void main() {
       expect(find.text('Edit poll'), findsOneWidget);
     });
   });
+}
+
+class _FailingPollRepository extends InMemoryPollRepository {
+  @override
+  Stream<List<ActivityPoll>> watchPolls(String tripId) =>
+      Stream.error(Exception('permission-denied'));
 }

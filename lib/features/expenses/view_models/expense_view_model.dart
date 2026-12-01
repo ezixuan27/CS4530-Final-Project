@@ -16,6 +16,7 @@ class ExpenseViewModel extends ChangeNotifier {
   bool _isLoading = true;
   bool _isSaving = false;
   List<Expense> _expenses = const [];
+  String? _loadError;
 
   /// Starts listening to the trip's expenses right away, once.
   ExpenseViewModel({
@@ -27,10 +28,20 @@ class ExpenseViewModel extends ChangeNotifier {
       _expenses = expenses;
       _isLoading = false;
       notifyListeners();
-    });
+    }, onError: _onLoadError);
+  }
+
+  void _onLoadError(Object _) {
+    _isLoading = false;
+    _loadError = 'Could not load expenses. Try again later.';
+    notifyListeners();
   }
 
   bool get isLoading => _isLoading;
+
+  /// Set when the expenses can't be loaded (e.g. permission or network error).
+  String? get loadError => _loadError;
+
   bool get isSaving => _isSaving;
 
   /// Newest first.

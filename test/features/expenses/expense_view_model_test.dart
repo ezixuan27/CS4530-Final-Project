@@ -80,6 +80,18 @@ void main() {
       fresh.dispose();
     });
 
+    test('a stream error stops the spinner and shows a message', () async {
+      final failing = ExpenseViewModel(
+        repository: _FailingExpenseRepository(),
+        auth: InMemoryAuthService(),
+        tripId: 'trip1',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(failing.isLoading, isFalse);
+      expect(failing.loadError, 'Could not load expenses. Try again later.');
+      failing.dispose();
+    });
+
     test('addExpense saves with the current user as payer', () async {
       final error = await vm.addExpense(description: ' Tickets ', amount: '48');
       await Future<void>.delayed(Duration.zero);
@@ -214,4 +226,11 @@ void main() {
       });
     });
   });
+}
+
+/// Fails like Firestore does on a permission or network error.
+class _FailingExpenseRepository extends InMemoryExpenseRepository {
+  @override
+  Stream<List<Expense>> watchExpenses(String tripId) =>
+      Stream.error(Exception('permission-denied'));
 }
