@@ -15,11 +15,19 @@ class TripOverviewViewModel extends ChangeNotifier {
     required AuthService auth,
     required this.tripId,
   }) : _userId = auth.currentUser.id {
-    _subscription = repository.watchTrip(tripId).listen((trip) {
-      _trip = trip;
-      _isLoading = false;
-      notifyListeners();
-    });
+    _subscription = repository.watchTrip(tripId).listen(
+      (trip) {
+        _trip = trip;
+        _isLoading = false;
+        notifyListeners();
+      },
+      // if an error comes in, stop loading so it doesn't spin forever
+      onError: (Object _) {
+        _loadError = 'Could not load this trip. Try again later.';
+        _isLoading = false;
+        notifyListeners();
+      },
+    );
   }
 
   final String tripId;
@@ -28,8 +36,12 @@ class TripOverviewViewModel extends ChangeNotifier {
 
   bool _isLoading = true;
   Trip? _trip;
+  String? _loadError;
 
   bool get isLoading => _isLoading;
+
+  /// Set if the trip failed to load.
+  String? get loadError => _loadError;
 
   /// Null if the trip doesn't exist or I'm not in it.
   Trip? get trip => _trip?.roleOf(_userId) == null ? null : _trip;
