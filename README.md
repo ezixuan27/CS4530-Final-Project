@@ -16,7 +16,7 @@ Check yours with `flutter --version`. A newer stable 3.x Flutter is fine as long
 
 ### Target platform
 
-**iOS only** (iPhone, iOS 15.0 or later). There is no `android/` folder, and Firebase is configured only for iOS (`lib/firebase_options.dart` throws on any other platform), so the app can't run on Android, web, or macOS. You need a Mac with Xcode to run it. iOS plugins come through Swift Package Manager, so you don't need CocoaPods.
+**iOS only** (iPhone, iOS 15.0 or later).The app can't run on Android, web, or macOS. You need a Mac with Xcode to run it. iOS plugins come through Swift Package Manager.
 
 ### Setup (once)
 
@@ -27,12 +27,10 @@ flutter pub get
 
 ### Run on the iOS Simulator
 
-1. Add a simulator if you don't have one: in Xcode, **Window → Devices and Simulators → Simulators → +**, and pick an iPhone model.
-2. In VS Code, open `lib/main.dart`, pick the simulator in the device selector (bottom-right of the status bar), then **Run → Run Without Debugging** (`⌃F5`). From a terminal, `flutter run -d <simulator id>` does the same.
+1. Add a simulator if you don't have one: in Device Hub, click the plus sign to add an iPhone model.
+2. In VS Code, open `lib/main.dart`, use "flutter: select device" to pick the simulator in the device selector, then **Run → Run Without Debugging** (`⌃F5`). From a terminal, `flutter run` does the same.
 
 The first build takes a few minutes. Saving a file hot-reloads the app; in a terminal run, press `r` for hot reload, `R` for hot restart, and `q` to quit.
-
-The simulator types with your Mac's keyboard, so the on-screen keyboard doesn't appear by default. Press `⌘K` to show it.
 
 ### Run on a physical iPhone
 
@@ -46,15 +44,15 @@ No paid Apple Developer account needed; a free Apple ID works.
 **In Xcode (once):**
 
 3. Sign in: **Xcode → Settings… (⌘,) → Accounts → + → Apple ID**.
-4. Open the project: `open ios/Runner.xcworkspace` (the `.xcworkspace`, not the `.xcodeproj`).
-5. In the left sidebar click the blue **Runner**, then under **TARGETS** (not PROJECT) select **Runner**, then the **Signing & Capabilities** tab.
+4. Open the project and click Runner.
+5. In the left sidebar click the blue **Runner**, then the **Signing & Capabilities** tab on the right panal.
 6. Check **Automatically manage signing** and pick your **Team**, e.g. "Your Name (Personal Team)".
 7. If Xcode shows **Failed Registering Bundle Identifier**, the bundle identifier is taken (`com.example.finalProject` is). Change **Bundle Identifier** to anything unique, e.g. `com.<yourname>.tripsync` (letters, digits, dots, and hyphens only). The "No profiles ... were found" error under it clears too.
 
 **Run:**
 
-8. In VS Code, open `lib/main.dart`, pick the iPhone in the device selector (bottom-right of the status bar), then **Run → Run Without Debugging** (`⌃F5`). From a terminal: `flutter devices` to find its id, then `flutter run -d <device id>`.
-9. macOS asks for the **login keychain** password so `codesign` can use your new signing certificate. This is your **Mac login password** (the one you unlock the Mac with), not your Apple ID password. Click **Allow**; it may ask a few times during the build (**Always Allow** stops that).
+8. In VS Code, open `lib/main.dart`, pick the iPhone in the device selector, then **Run → Run Without Debugging** (`⌃F5`). From a terminal: `flutter devices` to find its id, then `flutter run`.
+9. macOS asks for the **login keychain** password so `codesign` can use your new signing certificate. This is your **Mac login password** (the one you unlock the Mac with), not your Apple ID password. Click **Allow**; it may ask a few times during the build.
 10. The app installs but won't open until you trust yourself as a developer: on the iPhone, **Settings → General → VPN & Device Management → Developer App → Apple Development: <your Apple ID> → Trust**. Then open the app, or run it again from VS Code.
 
 **Good to know:**
