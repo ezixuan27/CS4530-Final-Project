@@ -44,14 +44,15 @@ No paid Apple Developer account needed; a free Apple ID works.
 **In Xcode (once):**
 
 3. Sign in: **Xcode → Settings… (⌘,) → Accounts → + → Apple ID**.
-4. Open the project and click Runner.
-5. In the left sidebar click the blue **Runner**, then the **Signing & Capabilities** tab on the right panal.
-6. Check **Automatically manage signing** and pick your **Team**, e.g. "Your Name (Personal Team)".
-7. If Xcode shows **Failed Registering Bundle Identifier**, the bundle identifier is taken (`com.example.finalProject` is). Change **Bundle Identifier** to anything unique, e.g. `com.<yourname>.tripsync` (letters, digits, dots, and hyphens only). The "No profiles ... were found" error under it clears too.
+4. Copy open `ios/Runner.xcworkspace` to the terminal
+5. Open the project and click Runner.
+6. In the left sidebar click the blue **Runner**, then the **Signing & Capabilities** tab on the right panal.
+7. Check **Automatically manage signing** and pick your **Team**, e.g. "Your Name (Personal Team)".
+8. If Xcode shows **Failed Registering Bundle Identifier**, the bundle identifier is taken (`com.example.finalProject` is). Change **Bundle Identifier** to anything unique, e.g. `com.<yourname>.tripsync` (letters, digits, dots, and hyphens only). The "No profiles ... were found" error under it clears too.
 
 **Run:**
 
-8. In VS Code, open `lib/main.dart`, pick the iPhone in the device selector, then **Run → Run Without Debugging** (`⌃F5`). From a terminal: `flutter devices` to find its id, then `flutter run`.
+8. In VS Code, open `lib/main.dart`, pick the iPhone in the device selector(make sure you reload the window if device not found), then **Run → Run Without Debugging** (`⌃F5`). From a terminal: `flutter devices` to find its id, then `flutter run`.
 9. macOS asks for the **login keychain** password so `codesign` can use your new signing certificate. This is your **Mac login password** (the one you unlock the Mac with), not your Apple ID password. Click **Allow**; it may ask a few times during the build.
 10. The app installs but won't open until you trust yourself as a developer: on the iPhone, **Settings → General → VPN & Device Management → Developer App → Apple Development: <your Apple ID> → Trust**. Then open the app, or run it again from VS Code.
 
