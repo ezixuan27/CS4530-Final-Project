@@ -18,6 +18,7 @@ class TripOverviewViewModel extends ChangeNotifier {
     _subscription = repository.watchTrip(tripId).listen(
       (trip) {
         _trip = trip;
+        _loadError = null;
         _isLoading = false;
         notifyListeners();
       },

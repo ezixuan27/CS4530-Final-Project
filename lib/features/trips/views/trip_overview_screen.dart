@@ -35,6 +35,8 @@ class _TripOverviewView extends StatelessWidget {
     if (vm.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final loadError = vm.loadError;
+    if (loadError != null) return _NotFound(message: loadError);
     final trip = vm.trip;
     if (trip == null) return const _NotFound();
 
@@ -92,13 +94,15 @@ class _Entry extends StatelessWidget {
 }
 
 class _NotFound extends StatelessWidget {
-  const _NotFound();
+  const _NotFound({this.message = 'Trip not found.'});
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Trip')),
-      body: const Center(child: Text('Trip not found.')),
+      body: Center(child: Text(message)),
     );
   }
 }
