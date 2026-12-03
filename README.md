@@ -44,7 +44,7 @@ No paid Apple Developer account needed; a free Apple ID works.
 **In Xcode (once):**
 
 3. Sign in: **Xcode → Settings… (⌘,) → Accounts → + → Apple ID**.
-4. Copy open `ios/Runner.xcworkspace` to the terminal
+4. Copy `open ios/Runner.xcworkspace` to the terminal
 5. Open the project and click Runner.
 6. In the left sidebar click the blue **Runner**, then the **Signing & Capabilities** tab on the right panal.
 7. Check **Automatically manage signing** and pick your **Team**, e.g. "Your Name (Personal Team)".
