@@ -4,12 +4,75 @@ Trip details get buried in the group chat. TripSync keeps a group's trip, itiner
 
 ## Run
 
+### Versions
+
+| Tool | Version |
+|---|---|
+| Flutter | 3.47.4 (stable channel) |
+| Dart | 3.13.3 (`pubspec.yaml`: `sdk: ^3.13.3`) |
+| Xcode | 27.0 (macOS only) |
+
+Check yours with `flutter --version`. A newer stable 3.x Flutter is fine as long as it ships Dart 3.13.3 or later.
+
+### Target platform
+
+**iOS only** (iPhone, iOS 15.0 or later). There is no `android/` folder, and Firebase is configured only for iOS (`lib/firebase_options.dart` throws on any other platform), so the app can't run on Android, web, or macOS. You need a Mac with Xcode to run it. iOS plugins come through Swift Package Manager, so you don't need CocoaPods.
+
+### Setup (once)
+
 ```bash
+flutter doctor          # Flutter and Xcode should both have a green check
 flutter pub get
-flutter run
+```
+
+### Run on the iOS Simulator
+
+1. Add a simulator if you don't have one: in Xcode, **Window → Devices and Simulators → Simulators → +**, and pick an iPhone model.
+2. In VS Code, open `lib/main.dart`, pick the simulator in the device selector (bottom-right of the status bar), then **Run → Run Without Debugging** (`⌃F5`). From a terminal, `flutter run -d <simulator id>` does the same.
+
+The first build takes a few minutes. Saving a file hot-reloads the app; in a terminal run, press `r` for hot reload, `R` for hot restart, and `q` to quit.
+
+The simulator types with your Mac's keyboard, so the on-screen keyboard doesn't appear by default. Press `⌘K` to show it.
+
+### Run on a physical iPhone
+
+No paid Apple Developer account needed; a free Apple ID works.
+
+**On the iPhone (once):**
+
+1. Connect it to the Mac with a cable, unlock it, and tap **Trust This Computer**.
+2. Turn on **Settings → Privacy & Security → Developer Mode** (at the bottom). The iPhone restarts; confirm **Turn On** after it boots.
+
+**In Xcode (once):**
+
+3. Sign in: **Xcode → Settings… (⌘,) → Accounts → + → Apple ID**.
+4. Open the project: `open ios/Runner.xcworkspace` (the `.xcworkspace`, not the `.xcodeproj`).
+5. In the left sidebar click the blue **Runner**, then under **TARGETS** (not PROJECT) select **Runner**, then the **Signing & Capabilities** tab.
+6. Check **Automatically manage signing** and pick your **Team**, e.g. "Your Name (Personal Team)".
+7. If Xcode shows **Failed Registering Bundle Identifier**, the bundle identifier is taken (`com.example.finalProject` is). Change **Bundle Identifier** to anything unique, e.g. `com.<yourname>.tripsync` (letters, digits, dots, and hyphens only). The "No profiles ... were found" error under it clears too.
+
+**Run:**
+
+8. In VS Code, open `lib/main.dart`, pick the iPhone in the device selector (bottom-right of the status bar), then **Run → Run Without Debugging** (`⌃F5`). From a terminal: `flutter devices` to find its id, then `flutter run -d <device id>`.
+9. macOS asks for the **login keychain** password so `codesign` can use your new signing certificate. This is your **Mac login password** (the one you unlock the Mac with), not your Apple ID password. Click **Allow**; it may ask a few times during the build (**Always Allow** stops that).
+10. The app installs but won't open until you trust yourself as a developer: on the iPhone, **Settings → General → VPN & Device Management → Developer App → Apple Development: <your Apple ID> → Trust**. Then open the app, or run it again from VS Code.
+
+**Good to know:**
+
+- **Don't commit `ios/Runner.xcodeproj/project.pbxproj`** after these steps. It now holds your Team ID and your bundle identifier, which would break signing for everyone else. Each teammate does steps 3–7 on their own Mac.
+- With a free Apple ID the app **expires after 7 days**. Run it again from VS Code to reinstall; you don't need to trust it again.
+- If the keychain never accepts your Mac password, the keychain password is out of sync (e.g. you changed your Mac password once). Try your old Mac password first. If that fails: **Keychain Access → Settings → Reset Default Keychains**, then click **Try Again** in Signing & Capabilities.
+
+To check the 10-second sync, run the app on two devices (a simulator and an iPhone, or two simulators), sign in to the same trip on both, and make a change on one.
+
+### Test and analyze
+
+```bash
 flutter test
 dart analyze   # `flutter analyze` crashes when the project path has non-ASCII characters
 ```
+
+Tests use in-memory repositories, so they don't need a device or Firebase.
 
 ## Structure (MVVM)
 
