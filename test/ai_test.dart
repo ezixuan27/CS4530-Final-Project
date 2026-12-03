@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:final_project/data/in_memory_auth_service.dart';
 import 'package:final_project/data/in_memory_trip_repository.dart';
 import 'package:final_project/data/trip_repository.dart';
+import 'package:final_project/features/trips/view_models/join_trip_view_model.dart';
 import 'package:final_project/features/trips/view_models/trip_overview_view_model.dart';
 import 'package:final_project/models/trip.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +47,17 @@ class _ControlledTripRepository extends InMemoryTripRepository {
 
   @override
   Stream<Trip?> watchTrip(String id) => controller.stream;
+}
+
+// joinTrip waits until the test opens the gate, like a slow network
+class _SlowTripRepository extends InMemoryTripRepository {
+  final gate = Completer<void>();
+
+  @override
+  Future<Trip?> joinTrip(String inviteCode, String userId) async {
+    await gate.future;
+    return super.joinTrip(inviteCode, userId);
+  }
 }
 
 void main() {
@@ -147,5 +159,30 @@ void main() {
     expect(vm.isLoading, isFalse);
     expect(vm.loadError, 'Could not load this trip. Try again later.');
     expect(vm.trip, isNull);
+  });
+
+  test('isJoining is true while the join is running and false after', () async {
+    // Arrange
+    final repo = _SlowTripRepository();
+    final trip = await repo.createTrip(
+      name: 'Lisbon Weekend',
+      destination: 'Lisbon',
+      startDate: DateTime(2027, 5, 1),
+      endDate: DateTime(2027, 5, 3),
+      organizerId: 'friend',
+    );
+    final vm = JoinTripViewModel(repository: repo, auth: InMemoryAuthService());
+    addTearDown(vm.dispose);
+
+    // Act
+    final joining = vm.join(trip.inviteCode);
+    final busyWhileWaiting = vm.isJoining;
+    repo.gate.complete();
+    final joined = await joining;
+
+    // Assert
+    expect(busyWhileWaiting, isTrue);
+    expect(vm.isJoining, isFalse);
+    expect(joined?.id, trip.id);
   });
 }
